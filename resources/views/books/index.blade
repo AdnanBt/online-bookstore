@@ -1,0 +1,5 @@
+<!-- DEBUG: Page loaded at {{ now() }} -->
+<!-- DEBUG: Total books: {{ $books->count() }} -->
+@foreach($books as $book)
+<!-- DEBUG: Book ID {{ $book->id }} - {{ $book->title }} by {{ $book->author }} -->
+@endforeach
