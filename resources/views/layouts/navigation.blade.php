@@ -2,174 +2,204 @@
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
-            <div class="flex">
+            <div class="flex items-center">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('home') }}" class="flex items-center">
-                        <svg class="w-8 h-8 text-gray-800 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
-                        <span class="ml-2 text-xl font-bold text-gray-800 dark:text-gray-200">Online Bookstore</span>
+                    <a href="{{ route('dashboard') }}" class="flex items-center">
+                        <i class="fas fa-book-reader text-2xl text-blue-600 mr-2"></i>
+                        <span class="text-xl font-bold text-gray-800 dark:text-gray-200">Online Bookstore</span>
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
-                        {{ __('Home') }}
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex items-center">
+                    <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')" class="flex items-center">
+                        <i class="fas fa-home mr-2"></i>{{ __('Home') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('books.index')" :active="request()->routeIs('books.index')">
-                        {{ __('Books') }}
+                    <x-nav-link href="{{ route('books.index') }}" :active="request()->routeIs('books.index')" class="flex items-center">
+                        <i class="fas fa-book mr-2"></i>{{ __('Books') }}
                     </x-nav-link>
-                    <x-nav-link :href="route('cart.index')" :active="request()->routeIs('cart.index')">
-                        {{ __('Cart') }}
-                        @auth
-                            @if(auth()->user()->carts()->count() > 0)
-                                <span class="ml-1 inline-flex items-center px-2 py-1 text-xs font-bold bg-red-500 text-white rounded-full">
-                                    {{ auth()->user()->carts()->count() }}
-                                </span>
-                            @endif
-                        @endauth
-                    </x-nav-link>
+                    
+                    <!-- Admin Dashboard Link (only for admins) -->
+                    @auth
+                        @if(auth()->user()->isAdmin())
+                            <x-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')" class="flex items-center">
+                                <i class="fas fa-tachometer-alt mr-2"></i>{{ __('Admin Dashboard') }}
+                            </x-nav-link>
+                        @endif
+                    @endauth
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
+            <!-- Right Side Of Navbar -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
+                <!-- Cart Icon (for all authenticated non-admin users) -->
                 @auth
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
+                    @if(!auth()->user()->isAdmin())
+                        <div class="mr-4">
+                            <a href="{{ route('cart.index') }}" class="relative flex items-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200">
+                                <i class="fas fa-shopping-cart text-xl"></i>
+                                @if($cartCount ?? 0 > 0)
+                                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                        {{ $cartCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        </div>
+                    @endif
+                @endauth
 
-                    <x-slot name="content">
-                        <!-- Admin Dashboard Link -->
-                        @if(auth()->user()->isAdmin())
-                        <x-dropdown-link :href="route('admin.dashboard')">
-                            🛠️ {{ __('Admin Dashboard') }}
-                        </x-dropdown-link>
-                        
-                        <!-- Add Book Link - ONLY FOR ADMINS -->
-                        <x-dropdown-link :href="route('books.create')">
-                            📚 {{ __('Add Book') }}
-                        </x-dropdown-link>
-                        <div class="border-t border-gray-200 dark:border-gray-600"></div>
-                        @endif
+                @auth
+                    <!-- Settings Dropdown -->
+                    <x-dropdown align="right" width="48">
+                        <x-slot name="trigger">
+                            <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
+                                <div class="flex items-center">
+                                    <i class="fas fa-user-circle mr-2"></i>
+                                    <div>{{ Auth::user()->name }}</div>
+                                    <i class="fas fa-chevron-down ml-2"></i>
+                                </div>
+                            </button>
+                        </x-slot>
 
-                        <x-dropdown-link :href="route('profile.edit')">
-                            👤 {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                🚪 {{ __('Log Out') }}
+                        <x-slot name="content">
+                            <!-- Admin Dashboard in Dropdown (only for admins) -->
+                            @if(auth()->user()->isAdmin())
+                                <x-dropdown-link href="{{ route('admin.dashboard') }}" class="flex items-center">
+                                    <i class="fas fa-tachometer-alt mr-2"></i>{{ __('Admin Dashboard') }}
+                                </x-dropdown-link>
+                                <div class="border-t border-gray-200 dark:border-gray-600 my-1"></div>
+                            @else
+                                <!-- Cart Link in Dropdown for non-admin users -->
+                                <x-dropdown-link href="{{ route('cart.index') }}" class="flex items-center">
+                                    <i class="fas fa-shopping-cart mr-2"></i>{{ __('My Cart') }}
+                                    @if($cartCount ?? 0 > 0)
+                                        <span class="ml-auto bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                            {{ $cartCount }}
+                                        </span>
+                                    @endif
+                                </x-dropdown-link>
+                                <div class="border-t border-gray-200 dark:border-gray-600 my-1"></div>
+                            @endif
+                            
+                            <x-dropdown-link href="{{ route('profile.edit') }}" class="flex items-center">
+                                <i class="fas fa-user-edit mr-2"></i>{{ __('Profile') }}
                             </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
+
+                            <!-- Authentication -->
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <x-dropdown-link href="{{ route('logout') }}" 
+                                        onclick="event.preventDefault();
+                                                    this.closest('form').submit();"
+                                        class="flex items-center">
+                                    <i class="fas fa-sign-out-alt mr-2"></i>{{ __('Log Out') }}
+                                </x-dropdown-link>
+                            </form>
+                        </x-slot>
+                    </x-dropdown>
                 @else
-                <div class="flex space-x-4">
-                    <x-nav-link :href="route('login')">
-                        {{ __('Login') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('register')">
-                        {{ __('Register') }}
-                    </x-nav-link>
-                </div>
+                    <!-- Login and Register Links -->
+                    <div class="flex space-x-4">
+                        <x-nav-link href="{{ route('login') }}" class="flex items-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i>{{ __('Login') }}
+                        </x-nav-link>
+                        <x-nav-link href="{{ route('register') }}" class="flex items-center">
+                            <i class="fas fa-user-plus mr-2"></i>{{ __('Register') }}
+                        </x-nav-link>
+                    </div>
                 @endauth
             </div>
 
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <i class="fas fa-bars"></i>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div class="sm:hidden" x-show="open" x-transition>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
-                {{ __('Home') }}
+            <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')" class="flex items-center">
+                <i class="fas fa-home mr-3"></i>{{ __('Home') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('books.index')" :active="request()->routeIs('books.index')">
-                {{ __('Books') }}
+            <x-responsive-nav-link href="{{ route('books.index') }}" :active="request()->routeIs('books.index')" class="flex items-center">
+                <i class="fas fa-book mr-3"></i>{{ __('Books') }}
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('cart.index')" :active="request()->routeIs('cart.index')">
-                {{ __('Cart') }}
-                @auth
-                    @if(auth()->user()->carts()->count() > 0)
-                        <span class="ml-1 inline-flex items-center px-2 py-1 text-xs font-bold bg-red-500 text-white rounded-full">
-                            {{ auth()->user()->carts()->count() }}
-                        </span>
-                    @endif
-                @endauth
-            </x-responsive-nav-link>
+            
+            <!-- Admin Dashboard Mobile Link (only for admins) -->
+            @auth
+                @if(auth()->user()->isAdmin())
+                    <x-responsive-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')" class="flex items-center">
+                        <i class="fas fa-tachometer-alt mr-3"></i>{{ __('Admin Dashboard') }}
+                    </x-responsive-nav-link>
+                @endif
+            @endauth
+
+            <!-- Cart Mobile Link (for non-admin users) -->
+            @auth
+                @if(!auth()->user()->isAdmin())
+                    <x-responsive-nav-link href="{{ route('cart.index') }}" :active="request()->routeIs('cart.index')" class="flex items-center">
+                        <i class="fas fa-shopping-cart mr-3"></i>{{ __('My Cart') }}
+                        @if($cartCount ?? 0 > 0)
+                            <span class="ml-auto bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                {{ $cartCount }}
+                            </span>
+                        @endif
+                    </x-responsive-nav-link>
+                @endif
+            @endauth
         </div>
 
         <!-- Responsive Settings Options -->
         @auth
-        <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800 dark:text-gray-200">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
+            <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
+                <div class="px-4">
+                    <div class="font-medium text-base text-gray-800 dark:text-gray-200 flex items-center">
+                        <i class="fas fa-user-circle mr-3"></i>{{ Auth::user()->name }}
+                    </div>
+                    <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+                </div>
 
-            <div class="mt-3 space-y-1">
-                <!-- Admin Links for Mobile - ONLY FOR ADMINS -->
-                @if(auth()->user()->isAdmin())
-                <x-responsive-nav-link :href="route('admin.dashboard')">
-                    🛠️ {{ __('Admin Dashboard') }}
-                </x-responsive-nav-link>
-                
-                <!-- Add Book Link - ONLY FOR ADMINS -->
-                <x-responsive-nav-link :href="route('books.create')">
-                    📚 {{ __('Add Book') }}
-                </x-responsive-nav-link>
-                @endif
-
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    👤 {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        🚪 {{ __('Log Out') }}
+                <div class="mt-3 space-y-1">
+                    <!-- Admin Dashboard in Mobile Menu (only for admins) -->
+                    @if(auth()->user()->isAdmin())
+                        <x-responsive-nav-link href="{{ route('admin.dashboard') }}" class="flex items-center">
+                            <i class="fas fa-tachometer-alt mr-3"></i>{{ __('Admin Dashboard') }}
+                        </x-responsive-nav-link>
+                    @endif
+                    
+                    <x-responsive-nav-link href="{{ route('profile.edit') }}" class="flex items-center">
+                        <i class="fas fa-user-edit mr-3"></i>{{ __('Profile') }}
                     </x-responsive-nav-link>
-                </form>
+
+                    <!-- Authentication -->
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <x-responsive-nav-link href="{{ route('logout') }}"
+                                onclick="event.preventDefault();
+                                            this.closest('form').submit();"
+                                class="flex items-center">
+                            <i class="fas fa-sign-out-alt mr-3"></i>{{ __('Log Out') }}
+                        </x-responsive-nav-link>
+                    </form>
+                </div>
             </div>
-        </div>
         @else
-        <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('login')">
-                    {{ __('Login') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('register')">
-                    {{ __('Register') }}
-                </x-responsive-nav-link>
+            <!-- Guest Mobile Menu -->
+            <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
+                <div class="mt-3 space-y-1">
+                    <x-responsive-nav-link href="{{ route('login') }}" class="flex items-center">
+                        <i class="fas fa-sign-in-alt mr-3"></i>{{ __('Login') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link href="{{ route('register') }}" class="flex items-center">
+                        <i class="fas fa-user-plus mr-3"></i>{{ __('Register') }}
+                    </x-responsive-nav-link>
+                </div>
             </div>
-        </div>
         @endauth
     </div>
 </nav>

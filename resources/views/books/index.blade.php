@@ -1,48 +1,71 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col space-y-2">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Our Books Collection') }}
-            </h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Discover your next favorite book</p>
-        </div>
-        
-        @auth
-            @if(auth()->user()->isAdmin())
-                <x-primary-button onclick="location.href='{{ route('books.create') }}'" class="ml-4">
-                    <i class="fas fa-plus mr-2"></i>Add New Book
-                </x-primary-button>
-            @endif
-        @endauth
+    <!-- Add Font Awesome CDN in the head section -->
+    <x-slot name="head">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     </x-slot>
 
-    <div class="py-8">
+    <x-slot name="header">
+        <div class="flex flex-col md:flex-row justify-between items-center py-2 md:py-3 space-y-2 md:space-y-0">
+            <div class="text-center md:text-left order-2 md:order-1">
+                <h2 class="font-bold text-lg md:text-xl lg:text-2xl text-gray-800 dark:text-gray-200 flex items-center justify-center md:justify-start">
+                    <i class="fas fa-book-open mr-2 text-blue-600"></i>
+                    {{ __('Our Books Collection') }}
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400 mt-1 text-xs md:text-sm flex items-center justify-center md:justify-start">
+                    <i class="fas fa-search mr-1 text-gray-400"></i>
+                    Discover amazing books for every reader
+                </p>
+            </div>
+            
+            @auth
+                @if(auth()->user()->isAdmin())
+                    <div class="order-1 md:order-2">
+                        <x-primary-button onclick="location.href='{{ route('books.create') }}'" class="bg-green-600 hover:bg-green-700 text-xs md:text-sm py-2 px-3 md:py-2 md:px-4">
+                            <i class="fas fa-plus-circle mr-2"></i>Add New Book
+                        </x-primary-button>
+                    </div>
+                @endif
+            @endauth
+        </div>
+    </x-slot>
+
+    <div class="py-4 md:py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Search and Filters -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-8">
-                <div class="p-6">
-                    <form action="{{ route('books.search') }}" method="GET">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                            <!-- Search Input -->
-                            <div class="md:col-span-4">
-                                <x-input-label for="query" value="Search Books" class="mb-2" />
-                                <x-text-input 
-                                    id="query"
+            <!-- Filter Section with Icons -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 md:p-6 mb-6">
+                <form action="{{ route('books.search') }}" method="GET">
+                    <div class="flex flex-col lg:flex-row gap-3 md:gap-4 items-end">
+                        <!-- Search Input with Icon -->
+                        <div class="w-full lg:flex-1">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 md:mb-2 flex items-center">
+                                <i class="fas fa-search mr-2 text-gray-500"></i>
+                                Search Books
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-book text-gray-400 text-sm"></i>
+                                </div>
+                                <input 
+                                    type="text" 
                                     name="query" 
                                     value="{{ request('query') }}"
-                                    placeholder="Search by title or author..."
-                                    class="w-full"
-                                />
-                            </div>
-                            
-                            <!-- Category Filter -->
-                            <div class="md:col-span-3">
-                                <x-input-label for="category" value="Category" class="mb-2" />
-                                <select 
-                                    id="category"
-                                    name="category" 
-                                    class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
+                                    placeholder="Search by title, author..."
+                                    class="w-full pl-10 pr-4 py-2 md:py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white text-sm md:text-base"
                                 >
+                            </div>
+                        </div>
+                        
+                        <!-- Category Filter with Icon -->
+                        <div class="w-full lg:flex-1">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 md:mb-2 flex items-center">
+                                <i class="fas fa-tags mr-2 text-gray-500"></i>
+                                Category
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-filter text-gray-400 text-sm"></i>
+                                </div>
+                                <select name="category" class="w-full pl-10 pr-10 py-2 md:py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm md:text-base appearance-none">
                                     <option value="">All Categories</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
@@ -50,155 +73,145 @@
                                         </option>
                                     @endforeach
                                 </select>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                                </div>
                             </div>
-                            
-                            <!-- Price Range -->
-                            <div class="md:col-span-3">
-                                <x-input-label for="max_price" value="Max Price" class="mb-2" />
-                                <select 
-                                    id="max_price"
-                                    name="max_price" 
-                                    class="w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
-                                >
+                        </div>
+                        
+                        <!-- Price Filter with Icon -->
+                        <div class="w-full lg:flex-1">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 md:mb-2 flex items-center">
+                                <i class="fas fa-dollar-sign mr-2 text-gray-500"></i>
+                                Max Price
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-money-bill-wave text-gray-400 text-sm"></i>
+                                </div>
+                                <select name="max_price" class="w-full pl-10 pr-10 py-2 md:py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm md:text-base appearance-none">
                                     <option value="">Any Price</option>
                                     <option value="10" {{ request('max_price') == '10' ? 'selected' : '' }}>Under $10</option>
                                     <option value="20" {{ request('max_price') == '20' ? 'selected' : '' }}>Under $20</option>
                                     <option value="50" {{ request('max_price') == '50' ? 'selected' : '' }}>Under $50</option>
-                                    <option value="100" {{ request('max_price') == '100' ? 'selected' : '' }}>Under $100</option>
                                 </select>
-                            </div>
-                            
-                            <!-- Buttons -->
-                            <div class="md:col-span-2 flex items-end space-x-2">
-                                <x-primary-button type="submit" class="w-full justify-center">
-                                    <i class="fas fa-filter mr-2"></i>Filter
-                                </x-primary-button>
-                                <x-secondary-button onclick="location.href='{{ route('books.index') }}'" class="px-3">
-                                    <i class="fas fa-times mr-2"></i>Clear
-                                </x-secondary-button>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+                                </div>
                             </div>
                         </div>
-                    </form>
-                </div>
+                        
+                        <!-- Buttons with Icons -->
+                        <div class="w-full lg:flex-1 flex flex-col sm:flex-row gap-2 md:gap-3">
+                            <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 md:py-3 px-3 md:px-4 rounded-lg font-semibold transition-colors text-sm md:text-base flex items-center justify-center">
+                                <i class="fas fa-filter mr-2"></i>Filter
+                            </button>
+                            <a href="{{ route('books.index') }}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 md:py-3 px-3 md:px-4 rounded-lg font-semibold transition-colors flex items-center justify-center text-sm md:text-base">
+                                <i class="fas fa-undo mr-2"></i>Clear
+                            </a>
+                        </div>
+                    </div>
+                </form>
             </div>
 
-            <!-- Active Filters -->
-            @if(request()->anyFilled(['query', 'category', 'max_price']))
-            <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-8">
-                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-2 sm:space-y-0">
-                    <div class="flex items-center space-x-2">
-                        <span class="text-sm font-medium text-blue-800 dark:text-blue-200">Active Filters:</span>
-                        @if(request('query')) 
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200">
-                                <i class="fas fa-search mr-1"></i> "{{ request('query') }}"
-                            </span>
-                        @endif
-                        @if(request('category')) 
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200">
-                                <i class="fas fa-tag mr-1"></i> {{ $categories->find(request('category'))->name ?? '' }}
-                            </span>
-                        @endif
-                        @if(request('max_price')) 
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200">
-                                <i class="fas fa-dollar-sign mr-1"></i> Under ${{ request('max_price') }}
-                            </span>
-                        @endif
-                    </div>
-                    <div class="text-sm text-blue-600 dark:text-blue-400">
-                        {{ $books->total() }} {{ Str::plural('book', $books->total()) }} found
-                    </div>
-                </div>
-            </div>
-            @endif
-
-            <!-- Books Grid -->
+            <!-- Books Grid with Icons -->
             @if($books->count() > 0)
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                     @foreach($books as $book)
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        
                         <!-- Book Cover -->
-                        <div class="h-48 bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
+                        <div class="h-48 md:h-64 bg-gray-100 dark:bg-gray-700 relative overflow-hidden">
                             @if($book->cover_image)
-                                <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover">
+                                <img 
+                                    src="{{ asset('storage/' . $book->cover_image) }}" 
+                                    alt="{{ $book->title }}"
+                                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                                >
                             @else
-                                <div class="w-full h-full flex items-center justify-center">
-                                    <i class="fas fa-book text-gray-400 text-4xl"></i>
+                                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600">
+                                    <div class="text-center text-white">
+                                        <i class="fas fa-book text-3xl md:text-4xl mb-2"></i>
+                                        <p class="text-xs md:text-sm font-semibold">No Cover</p>
+                                    </div>
                                 </div>
                             @endif
                             
-                            <!-- Stock Badge -->
-                            <div class="absolute top-2 right-2">
+                            <!-- Stock Badge with Icon -->
+                            <div class="absolute top-2 md:top-3 right-2 md:right-3">
                                 @if($book->stock > 0)
-                                    <span class="bg-green-500 text-white px-2 py-1 rounded text-xs font-medium">In Stock</span>
+                                    <span class="bg-green-500 text-white px-2 md:px-3 py-1 rounded-full text-xs md:text-sm font-bold shadow-lg flex items-center">
+                                        <i class="fas fa-check mr-1"></i>In Stock
+                                    </span>
                                 @else
-                                    <span class="bg-red-500 text-white px-2 py-1 rounded text-xs font-medium">Out of Stock</span>
+                                    <span class="bg-red-500 text-white px-2 md:px-3 py-1 rounded-full text-xs md:text-sm font-bold shadow-lg flex items-center">
+                                        <i class="fas fa-times mr-1"></i>Out of Stock
+                                    </span>
                                 @endif
                             </div>
                         </div>
 
                         <!-- Book Info -->
-                        <div class="p-4">
-                            <h3 class="font-semibold text-gray-900 dark:text-white text-sm mb-1 line-clamp-2">{{ $book->title }}</h3>
-                            <p class="text-gray-600 dark:text-gray-400 text-xs mb-2 truncate">by {{ $book->author }}</p>
+                        <div class="p-4 md:p-5">
+                            <!-- Title -->
+                            <h3 class="font-bold text-gray-900 dark:text-white text-base md:text-lg mb-2 line-clamp-2 flex items-start">
+                                <i class="fas fa-book mr-2 text-blue-500 mt-1 flex-shrink-0"></i>
+                                <span>{{ $book->title }}</span>
+                            </h3>
                             
-                            <div class="flex justify-between items-center mb-4">
-                                <span class="text-green-600 dark:text-green-400 font-bold text-lg">${{ number_format($book->price, 2) }}</span>
+                            <!-- Author -->
+                            <p class="text-gray-600 dark:text-gray-400 text-xs md:text-sm mb-2 md:mb-3 flex items-center">
+                                <i class="fas fa-user-edit mr-2 text-gray-400 flex-shrink-0"></i>
+                                <span>{{ $book->author }}</span>
+                            </p>
+
+                            <!-- Category -->
+                            @if($book->category)
+                            <div class="mb-3 md:mb-4">
+                                <span class="inline-flex items-center bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 md:px-3 py-1 rounded-full text-xs md:text-sm font-medium">
+                                    <i class="fas fa-tag mr-1 md:mr-2 flex-shrink-0"></i>
+                                    {{ $book->category->name }}
+                                </span>
+                            </div>
+                            @endif
+
+                            <!-- Price -->
+                            <div class="flex justify-between items-center mb-3 md:mb-4">
+                                <span class="text-xl md:text-2xl font-bold text-green-600 dark:text-green-400 flex items-center">
+                                    <i class="fas fa-tag mr-2 text-green-500 flex-shrink-0"></i>
+                                    ${{ number_format($book->price, 2) }}
+                                </span>
                             </div>
 
-                            <!-- Buttons -->
-                            <div class="space-y-2">
-                                <!-- Details Button -->
-                                <a href="{{ route('books.show', $book->id) }}" class="block w-full bg-gray-500 hover:bg-gray-600 text-white text-center py-2 px-3 rounded text-sm transition-colors">
-                                    <i class="fas fa-eye mr-1"></i>View Details
+                            <!-- Single Button with Icon -->
+                            <div class="flex">
+                                <a href="{{ route('books.show', $book) }}" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-center py-2 md:py-2.5 px-3 rounded-lg font-semibold transition-colors flex items-center justify-center text-sm">
+                                    <i class="fas fa-eye mr-2"></i>View Details
                                 </a>
-                                
-                                @auth
-                                    @if(auth()->user()->isAdmin())
-                                        <!-- Admin Edit Button -->
-                                        <a href="{{ route('books.edit', $book->id) }}" class="block w-full bg-blue-500 hover:bg-blue-600 text-white text-center py-2 px-3 rounded text-sm transition-colors">
-                                            <i class="fas fa-edit mr-1"></i>Edit Book
-                                        </a>
-                                    @else
-                                        <!-- Customer Add to Cart -->
-                                        @if($book->stock > 0)
-                                            <form action="{{ route('cart.store', $book->id) }}" method="POST">
-                                                @csrf
-                                                <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-3 rounded text-sm transition-colors">
-                                                    <i class="fas fa-cart-plus mr-1"></i>Add to Cart
-                                                </button>
-                                            </form>
-                                        @else
-                                            <button disabled class="w-full bg-gray-300 text-gray-500 py-2 px-3 rounded text-sm cursor-not-allowed">
-                                                <i class="fas fa-ban mr-1"></i>Out of Stock
-                                            </button>
-                                        @endif
-                                    @endif
-                                @else
-                                    <!-- Guest Add to Cart -->
-                                    <a href="{{ route('login') }}" class="block w-full bg-green-500 hover:bg-green-600 text-white text-center py-2 px-3 rounded text-sm transition-colors">
-                                        <i class="fas fa-cart-plus mr-1"></i>Add to Cart
-                                    </a>
-                                @endauth
                             </div>
                         </div>
                     </div>
                     @endforeach
                 </div>
 
-                <!-- Pagination -->
                 @if($books->hasPages())
-                <div class="mt-8">
+                <div class="mt-6 md:mt-8">
                     {{ $books->links() }}
                 </div>
                 @endif
+
             @else
-                <!-- Empty State -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm text-center py-16 px-6">
-                    <div class="text-gray-400 dark:text-gray-500 mb-4">
-                        <i class="fas fa-book-open text-6xl"></i>
+                <!-- No Books Found with Icons -->
+                <div class="text-center py-12 md:py-16">
+                    <div class="text-gray-400 dark:text-gray-500 mb-4 md:mb-6">
+                        <i class="fas fa-book-open text-4xl md:text-6xl"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No Books Found</h3>
-                    <p class="text-gray-500 dark:text-gray-400 mb-6">
+                    <h3 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-2 md:mb-3 flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle mr-2 text-yellow-500"></i>
+                        No Books Found
+                    </h3>
+                    <p class="text-gray-500 dark:text-gray-400 mb-4 md:mb-6 text-sm md:text-base flex items-center justify-center">
+                        <i class="fas fa-info-circle mr-2"></i>
                         @if(request()->anyFilled(['query', 'category', 'max_price']))
                             Try adjusting your search filters.
                         @else
@@ -206,8 +219,8 @@
                         @endif
                     </p>
                     @if(request()->anyFilled(['query', 'category', 'max_price']))
-                        <a href="{{ route('books.index') }}" class="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded inline-block">
-                            Clear Filters
+                        <a href="{{ route('books.index') }}" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 md:px-6 rounded-lg font-semibold transition-colors inline-flex items-center text-sm md:text-base">
+                            <i class="fas fa-times mr-2"></i>Clear Filters
                         </a>
                     @endif
                 </div>
@@ -215,12 +228,110 @@
         </div>
     </div>
 
-    <style>
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-    </style>
+    <!-- Enhanced Footer Section -->
+    <footer class="bg-gray-900 dark:bg-black text-white border-t-4 border-blue-600 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Company Info -->
+                <div class="md:col-span-2">
+                    <div class="flex items-center mb-6">
+                        <i class="fas fa-book-reader text-3xl text-blue-400 mr-3"></i>
+                        <span class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">BookHub</span>
+                    </div>
+                    <p class="text-gray-300 mb-6 text-sm md:text-base leading-relaxed">
+                        <i class="fas fa-quote-left mr-2 text-blue-400"></i>
+                        Your premier destination for literary adventures. Discover thousands of books across all genres and embark on new reading journeys every day.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="bg-gray-800 hover:bg-blue-600 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-blue-400 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-pink-600 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="bg-gray-800 hover:bg-blue-700 text-white p-3 rounded-full transition-all duration-300 transform hover:scale-110">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="font-bold text-lg mb-6 flex items-center border-b border-gray-700 pb-2">
+                        <i class="fas fa-link mr-3 text-blue-400"></i>
+                        Quick Links
+                    </h3>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="{{ route('books.index') }}" class="text-gray-300 hover:text-white transition-colors flex items-center group text-sm md:text-base">
+                                <i class="fas fa-chevron-right mr-2 text-blue-400 text-xs group-hover:translate-x-1 transition-transform"></i>
+                                Home
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center group text-sm md:text-base">
+                                <i class="fas fa-chevron-right mr-2 text-blue-400 text-xs group-hover:translate-x-1 transition-transform"></i>
+                                All Books
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center group text-sm md:text-base">
+                                <i class="fas fa-chevron-right mr-2 text-blue-400 text-xs group-hover:translate-x-1 transition-transform"></i>
+                                New Arrivals
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center group text-sm md:text-base">
+                                <i class="fas fa-chevron-right mr-2 text-blue-400 text-xs group-hover:translate-x-1 transition-transform"></i>
+                                Bestsellers
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h3 class="font-bold text-lg mb-6 flex items-center border-b border-gray-700 pb-2">
+                        <i class="fas fa-headset mr-3 text-blue-400"></i>
+                        Support
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mr-3 text-blue-400 mt-1 flex-shrink-0"></i>
+                            <span class="text-gray-300 text-sm md:text-base">123 Book Street, Reading City, RC 12345</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-3 text-blue-400 flex-shrink-0"></i>
+                            <span class="text-gray-300 text-sm md:text-base">+1 (555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-3 text-blue-400 flex-shrink-0"></i>
+                            <span class="text-gray-300 text-sm md:text-base">support@bookhub.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-clock mr-3 text-blue-400 flex-shrink-0"></i>
+                            <span class="text-gray-300 text-sm md:text-base">24/7 Customer Support</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm mb-4 md:mb-0 flex items-center">
+                    <i class="fas fa-copyright mr-2"></i>
+                    2024 BookHub. All rights reserved.
+                </p>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors hover:underline">Privacy</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors hover:underline">Terms</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors hover:underline">Cookies</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors hover:underline">Help</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 </x-app-layout>

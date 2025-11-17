@@ -107,44 +107,46 @@
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
-                            <div class="flex space-x-3">
-                                <x-secondary-button onclick="location.href='{{ route('books.index') }}'">
-                                    <i class="fas fa-arrow-left mr-2"></i>Back to Books
-                                </x-secondary-button>
-                            </div>
+<div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
+        <div class="flex space-x-3">
+            <x-secondary-button onclick="location.href='{{ route('books.index') }}'">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Books
+            </x-secondary-button>
+        </div>
 
-                            <div class="flex flex-wrap gap-3">
-                                @auth
-                                    @if(auth()->user()->isAdmin())
-                                        <x-primary-button onclick="location.href='{{ route('books.edit', $book->id) }}'">
-                                            <i class="fas fa-edit mr-2"></i>Edit Book
-                                        </x-primary-button>
-                                    @endif
-
-                                    @if($book->stock > 0)
-                                        <form action="{{ route('cart.store', $book->id) }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="quantity" value="1">
-                                            <x-primary-button type="submit">
-                                                <i class="fas fa-cart-plus mr-2"></i>Add to Cart
-                                            </x-primary-button>
-                                        </form>
-                                    @else
-                                        <x-secondary-button disabled class="opacity-50 cursor-not-allowed">
-                                            <i class="fas fa-cart-plus mr-2"></i>Out of Stock
-                                        </x-secondary-button>
-                                    @endif
-                                @else
-                                    <x-primary-button onclick="location.href='{{ route('login') }}'">
-                                        <i class="fas fa-sign-in-alt mr-2"></i>Login to Purchase
-                                    </x-primary-button>
-                                @endauth
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="flex flex-wrap gap-3">
+            @auth
+                @if(auth()->user()->isAdmin())
+                    <!-- Admin buttons -->
+                    <x-primary-button onclick="location.href='{{ route('books.edit', $book->id) }}'">
+                        <i class="fas fa-edit mr-2"></i>Edit Book
+                    </x-primary-button>
+                @else
+                    <!-- Regular user buttons - Only show Add to Cart for non-admin users -->
+                    @if($book->stock > 0)
+                        <form action="{{ route('cart.store', $book->id) }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="quantity" value="1">
+                            <x-primary-button type="submit">
+                                <i class="fas fa-cart-plus mr-2"></i>Add to Cart
+                            </x-primary-button>
+                        </form>
+                    @else
+                        <x-secondary-button disabled class="opacity-50 cursor-not-allowed">
+                            <i class="fas fa-cart-plus mr-2"></i>Out of Stock
+                        </x-secondary-button>
+                    @endif
+                @endif
+            @else
+                <!-- Guest user buttons -->
+                <x-primary-button onclick="location.href='{{ route('login') }}'">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login to Purchase
+                </x-primary-button>
+            @endauth
+        </div>
+    </div>
+</div>
             </div>
         </div>
     </div>
