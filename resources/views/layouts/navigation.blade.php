@@ -26,6 +26,10 @@
                             <x-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')" class="flex items-center">
                                 <i class="fas fa-tachometer-alt mr-2"></i>{{ __('Admin Dashboard') }}
                             </x-nav-link>
+                            <!-- Orders Link for Admin -->
+                            <x-nav-link href="{{ route('admin.orders.index') }}" :active="request()->routeIs('admin.orders.*')" class="flex items-center">
+                                <i class="fas fa-shopping-bag mr-2"></i>{{ __('Orders') }}
+                            </x-nav-link>
                         @endif
                     @endauth
                 </div>
@@ -39,7 +43,10 @@
                         <div class="mr-4">
                             <a href="{{ route('cart.index') }}" class="relative flex items-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200">
                                 <i class="fas fa-shopping-cart text-xl"></i>
-                                @if($cartCount ?? 0 > 0)
+                                @php
+                                    $cartCount = auth()->user()->carts()->count();
+                                @endphp
+                                @if($cartCount > 0)
                                     <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                                         {{ $cartCount }}
                                     </span>
@@ -68,12 +75,18 @@
                                 <x-dropdown-link href="{{ route('admin.dashboard') }}" class="flex items-center">
                                     <i class="fas fa-tachometer-alt mr-2"></i>{{ __('Admin Dashboard') }}
                                 </x-dropdown-link>
+                                <x-dropdown-link href="{{ route('admin.orders.index') }}" class="flex items-center">
+                                    <i class="fas fa-shopping-bag mr-2"></i>{{ __('Orders') }}
+                                </x-dropdown-link>
                                 <div class="border-t border-gray-200 dark:border-gray-600 my-1"></div>
                             @else
                                 <!-- Cart Link in Dropdown for non-admin users -->
                                 <x-dropdown-link href="{{ route('cart.index') }}" class="flex items-center">
                                     <i class="fas fa-shopping-cart mr-2"></i>{{ __('My Cart') }}
-                                    @if($cartCount ?? 0 > 0)
+                                    @php
+                                        $cartCount = auth()->user()->carts()->count();
+                                    @endphp
+                                    @if($cartCount > 0)
                                         <span class="ml-auto bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                                             {{ $cartCount }}
                                         </span>
@@ -136,6 +149,10 @@
                     <x-responsive-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')" class="flex items-center">
                         <i class="fas fa-tachometer-alt mr-3"></i>{{ __('Admin Dashboard') }}
                     </x-responsive-nav-link>
+                    <!-- Orders Mobile Link for Admin -->
+                    <x-responsive-nav-link href="{{ route('admin.orders.index') }}" :active="request()->routeIs('admin.orders.*')" class="flex items-center">
+                        <i class="fas fa-shopping-bag mr-3"></i>{{ __('Orders') }}
+                    </x-responsive-nav-link>
                 @endif
             @endauth
 
@@ -144,7 +161,10 @@
                 @if(!auth()->user()->isAdmin())
                     <x-responsive-nav-link href="{{ route('cart.index') }}" :active="request()->routeIs('cart.index')" class="flex items-center">
                         <i class="fas fa-shopping-cart mr-3"></i>{{ __('My Cart') }}
-                        @if($cartCount ?? 0 > 0)
+                        @php
+                            $cartCount = auth()->user()->carts()->count();
+                        @endphp
+                        @if($cartCount > 0)
                             <span class="ml-auto bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                                 {{ $cartCount }}
                             </span>
@@ -169,6 +189,9 @@
                     @if(auth()->user()->isAdmin())
                         <x-responsive-nav-link href="{{ route('admin.dashboard') }}" class="flex items-center">
                             <i class="fas fa-tachometer-alt mr-3"></i>{{ __('Admin Dashboard') }}
+                        </x-responsive-nav-link>
+                        <x-responsive-nav-link href="{{ route('admin.orders.index') }}" class="flex items-center">
+                            <i class="fas fa-shopping-bag mr-3"></i>{{ __('Orders') }}
                         </x-responsive-nav-link>
                     @endif
                     

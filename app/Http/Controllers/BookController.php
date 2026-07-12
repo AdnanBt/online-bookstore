@@ -13,7 +13,7 @@ class BookController extends Controller
      */
     public function index()
     {
-        $books = Book::with('category')->whereNotNull('category_id')->latest()->paginate(12); // ← Changed to paginate()
+        $books = Book::latest()->paginate(12);
         $categories = Category::all();
         
         return view('books.index', compact('books', 'categories'));

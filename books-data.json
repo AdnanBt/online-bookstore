@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Laravel Basics",
+    "author": "John Doe",
+    "category": "Programming",
+    "price": "$20.00"
+  },
+  {
+    "title": "Clean Code",
+    "author": "Robert C. Martin",
+    "category": "Software Engineering",
+    "price": "$25.00"
+  },
+  {
+    "title": "1984",
+    "author": "George Orwell",
+    "category": "Fiction",
+    "price": "$15.00"
+  },
+  {
+    "title": "To Kill a Mockingbird",
+    "author": "Harper Lee",
+    "category": "Classic Literature",
+    "price": "$18.00"
+  },
+  {
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "category": "Classic Literature",
+    "price": "$12.00"
+  },
+  {
+    "title": "Design Patterns",
+    "author": "Erich Gamma",
+    "category": "Software Engineering",
+    "price": "$30.00"
+  },
+  {
+    "title": "The Pragmatic Programmer",
+    "author": "Andrew Hunt",
+    "category": "Programming",
+    "price": "$28.00"
+  },
+  {
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "category": "Self Development",
+    "price": "$22.00"
+  },
+  {
+    "title": "Rich Dad Poor Dad",
+    "author": "Robert Kiyosaki",
+    "category": "Finance",
+    "price": "$19.00"
+  },
+  {
+    "title": "The Alchemist",
+    "author": "Paulo Coelho",
+    "category": "Fiction",
+    "price": "$16.00"
+  }
+]

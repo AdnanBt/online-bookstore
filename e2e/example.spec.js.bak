@@ -1,0 +1,17 @@
+import { test, expect } from '@playwright/test';
+
+test('Bookstore Login Test', async ({ page }) => {
+
+  await page.goto('http://127.0.0.1:8000/login');
+
+  await page.fill('input[type="email"]', 'daaniibutt596@gmail.com');
+
+  await page.fill('input[type="password"]', '12345678');
+
+  await page.click('button[type="submit"]');
+
+  // wait for navigation properly (NOT timeout)
+  await page.waitForURL(/dashboard|books|\/$/, { timeout: 10000 });
+
+  await expect(page).not.toHaveURL(/login/);
+});
